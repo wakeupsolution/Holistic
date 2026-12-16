@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import WorkshopPopup from "./WorkshopPopup";
 
 const reels = [
@@ -89,6 +89,7 @@ const AnimatedNumber = ({ value, suffix, isFloat }) => {
 };
 
 export default function App() {
+  const purchaseEventsSent = useRef(new Set());
   const [isScrolled, setIsScrolled] = useState(false);
   const [isPaying, setIsPaying] = useState(false);
   // --- 1. Separate Video (Reels) State ---
@@ -193,7 +194,7 @@ const startPayment = async () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          amount: 99,
+          amount: 1,
         }),
       }
     );
@@ -235,15 +236,29 @@ const startPayment = async () => {
 
           const verifyData = await verifyResponse.json();
 
-         if (verifyResponse.ok && verifyData.success) {
+ if (verifyResponse.ok && verifyData.success) {
+
+    const paymentId = paymentResponse.razorpay_payment_id;
+
+    if (
+        paymentId &&
+        !purchaseEventsSent.current.has(paymentId)
+    ) {
+        purchaseEventsSent.current.add(paymentId);
+
+        if (typeof window.fbq === "function") {
+            window.fbq("track", "Purchase", {
+                value: 99,
+                currency: "INR",
+            });
+        }
+    }
+
     alert("Payment successful! Registration confirmed.");
 
-    // const phone = "919702482525";
-    // const message = encodeURIComponent(
-    //     "Hello! My payment was successful. Please confirm my registration."
-    // );
+    window.location.href =
+        "https://chat.whatsapp.com/F7rfGHFMQc1E77dlVo9mar";
 
-    window.location.href ="https://chat.whatsapp.com/F7rfGHFMQc1E77dlVo9mar";
 } else {
     alert("Payment verification failed");
 }
@@ -269,7 +284,12 @@ const startPayment = async () => {
       alert("Payment failed. Please try again.");
       setIsPaying(false);
     });
-
+if (typeof window.fbq === "function") {
+  window.fbq("track", "InitiateCheckout", {
+    value: 99,
+    currency: "INR",
+  });
+}
     razorpay.open();
 
   } catch (error) {
