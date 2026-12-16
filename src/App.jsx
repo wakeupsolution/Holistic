@@ -194,7 +194,7 @@ const startPayment = async () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          amount: 1,
+          amount: 99,
         }),
       }
     );
