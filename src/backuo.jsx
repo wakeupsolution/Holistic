@@ -23,7 +23,7 @@ const reviews = [
   {
     name: "Vinodhini Shivam",
     role: "Research Analyst, USA",
-    text: "Gayathri’s empowering teachings helped me break free from financial anxiety. The manifestation techniques are truly life-altering.",
+    text: "Kavitha Ganeshraja’s empowering teachings helped me break free from financial anxiety. The manifestation techniques are truly life-altering.",
   },
   {
     name: "Nivedita Rao",
@@ -256,7 +256,7 @@ export default function App() {
             <div className="absolute inset-0 bg-gradient-to-tr from-[#9E4770]/10 to-transparent rounded-[4rem] transform -rotate-2 scale-105 transition-transform duration-700 group-hover:rotate-0"></div>
             <img
               src="/person.png"
-              alt="Mentor Gayathri"
+              alt="Mentor Kavitha Ganeshraja"
               className="w-full max-w-xl lg:max-w-2xl object-contain drop-shadow-[0_30px_40px_rgba(42,22,37,0.2)] relative z-10 transition-transform duration-700 hover:scale-[1.03]"
             />
           </div>
@@ -270,7 +270,7 @@ export default function App() {
                 </span>
               </div>
               <h2 className="text-5xl md:text-6xl font-bold text-[#2A1625] tracking-tight leading-tight">
-                Holistic Therapist Gayathri
+                Holistic Therapist Kavitha Ganeshraja
               </h2>
             </div>
 
@@ -279,7 +279,7 @@ export default function App() {
                 A certified healing & manifestation coach with over 10 years of experience rewiring subconscious patterns.
               </p>
               <p>
-                Mentored by global leaders like Tony Robbins, Jack Canfield, and Marisa Peer, Gayathri has empowered{" "}
+                Mentored by global leaders like Tony Robbins, Jack Canfield, and Marisa Peer, Kavitha Ganeshraja has empowered{" "}
                 <strong className="font-semibold text-[#2A1625]">30,000+ individuals</strong> to overcome deep-rooted traumas and wealth blocks.
               </p>
               <p>
@@ -905,7 +905,7 @@ export default function App() {
       {/* COPYRIGHT & SOCKET DESIGN */}
       <div className="text-sm leading-6 flex flex-col items-center md:items-start">
         <p className="text-white/65">
-          © {new Date().getFullYear()} Holistic Therapist Gayathri
+          © {new Date().getFullYear()} Holistic Therapist Kavitha Ganeshraja
         </p>
         <p className="text-white/45">
           All rights reserved.

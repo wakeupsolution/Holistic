@@ -475,7 +475,6 @@ if (typeof window.fbq === "function") {
       w-full h-full
       object-contain object-right"
           />
-
           {/* MOBILE BACKGROUND */}
           <img
             src="/mobilebaner.png"
