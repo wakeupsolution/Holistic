@@ -114,190 +114,182 @@ export default function App() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  
-// 1. Open registration popup when a CTA is clicked
-const handlePayment = () => {
-  if (isPaying || isSubmitting) return;
-  setShowRegistration(true);
-};
+  // 1. Open registration popup when a CTA is clicked
+  const handlePayment = () => {
+    if (isPaying || isSubmitting) return;
+    setShowRegistration(true);
+  };
 
-// 2. Submit registration details by email
-const submitRegistration = async (e) => {
-  e.preventDefault();
+  // 2. Submit registration details by email
+  const submitRegistration = async (e) => {
+    e.preventDefault();
 
-  if (!customerName.trim()) {
-    alert("Please enter your name");
-    return;
-  }
-
-  if (!/^[6-9]\d{9}$/.test(customerPhone)) {
-    alert("Please enter a valid 10-digit phone number");
-    return;
-  }
-
-  try {
-    setIsSubmitting(true);
-
-    const response = await fetch(
-      `${import.meta.env.VITE_API_BASE_URL}/api/payment/send-registration`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name: customerName.trim(),
-          phone: customerPhone,
-        }),
-      }
-    );
-      console.log("API BASE URL:", import.meta.env.VITE_API_BASE_URL);
-    const data = await response.json();
-
-    if (!response.ok || !data.success) {
-      throw new Error(data.message || "Unable to submit registration");
-    }
-
-    setShowRegistration(false);
-
-    // Email succeeded. Now start Razorpay payment.
-    await startPayment();
-
-  } catch (error) {
-    console.error("Registration error:", error);
-    alert(error.message || "Something went wrong");
-  } finally {
-    setIsSubmitting(false);
-  }
-};
-
-// 3. Razorpay payment function
-const startPayment = async () => {
-  if (isPaying) return;
-
-  try {
-    setIsPaying(true);
-
-    const loaded = await loadRazorpayScript();
-
-    if (!loaded) {
-      alert("Unable to load payment gateway");
-      setIsPaying(false);
+    if (!customerName.trim()) {
+      alert("Please enter your name");
       return;
     }
 
-    const orderResponse = await fetch(
-      `${import.meta.env.VITE_API_BASE_URL}/api/payment/create-order`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+    if (!/^[6-9]\d{9}$/.test(customerPhone)) {
+      alert("Please enter a valid 10-digit phone number");
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+
+      const response = await fetch(
+        `${import.meta.env.VITE_API_BASE_URL}/api/payment/send-registration`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name: customerName.trim(),
+            phone: customerPhone,
+          }),
         },
-        body: JSON.stringify({
-          amount: 99,
-        }),
+      );
+      console.log("API BASE URL:", import.meta.env.VITE_API_BASE_URL);
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to submit registration");
       }
-    );
 
-    const orderData = await orderResponse.json();
+      setShowRegistration(false);
 
-    if (!orderResponse.ok || !orderData.success) {
-      throw new Error(orderData.message || "Order creation failed");
+      // Email succeeded. Now start Razorpay payment.
+      await startPayment();
+    } catch (error) {
+      console.error("Registration error:", error);
+      alert(error.message || "Something went wrong");
+    } finally {
+      setIsSubmitting(false);
     }
+  };
 
-    const options = {
-      key: orderData.key,
-      amount: orderData.amount,
-      currency: "INR",
-      name: "Kavitha Ganeshraja",
-      description: "3-Hour Relationship Session",
-      order_id: orderData.orderId,
+  // 3. Razorpay payment function
+  const startPayment = async () => {
+    if (isPaying) return;
 
-      theme: {
-        color: "#9E4770",
-      },
+    try {
+      setIsPaying(true);
 
-      handler: async function (paymentResponse) {
-        try {
-          const verifyResponse = await fetch(
-            `${import.meta.env.VITE_API_BASE_URL}/api/payment/verify`,
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                razorpay_order_id: paymentResponse.razorpay_order_id,
-                razorpay_payment_id: paymentResponse.razorpay_payment_id,
-                razorpay_signature: paymentResponse.razorpay_signature,
-              }),
-            }
-          );
+      const loaded = await loadRazorpayScript();
 
-          const verifyData = await verifyResponse.json();
+      if (!loaded) {
+        alert("Unable to load payment gateway");
+        setIsPaying(false);
+        return;
+      }
 
- if (verifyResponse.ok && verifyData.success) {
-
-    const paymentId = paymentResponse.razorpay_payment_id;
-
-    if (
-        paymentId &&
-        !purchaseEventsSent.current.has(paymentId)
-    ) {
-        purchaseEventsSent.current.add(paymentId);
-
-        if (typeof window.fbq === "function") {
-            window.fbq("track", "Purchase", {
-                value: 99,
-                currency: "INR",
-            });
-        }
-    }
-
-    alert("Payment successful! Registration confirmed.");
-
-    window.location.href =
-        "https://chat.whatsapp.com/F7rfGHFMQc1E77dlVo9mar";
-
-} else {
-    alert("Payment verification failed");
-}
-        } catch (error) {
-          console.error("Verification error:", error);
-          alert("Unable to verify payment");
-        } finally {
-          setIsPaying(false);
-        }
-      },
-
-      modal: {
-        ondismiss: () => {
-          setIsPaying(false);
+      const orderResponse = await fetch(
+        `${import.meta.env.VITE_API_BASE_URL}/api/payment/create-order`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            amount: 99,
+          }),
         },
-      },
-    };
+      );
 
-    const razorpay = new window.Razorpay(options);
+      const orderData = await orderResponse.json();
 
-    razorpay.on("payment.failed", (response) => {
-      console.error(response.error);
-      alert("Payment failed. Please try again.");
+      if (!orderResponse.ok || !orderData.success) {
+        throw new Error(orderData.message || "Order creation failed");
+      }
+
+      const options = {
+        key: orderData.key,
+        amount: orderData.amount,
+        currency: "INR",
+        name: "Kavitha Ganeshraja",
+        description: "3-Hour Relationship Session",
+        order_id: orderData.orderId,
+
+        theme: {
+          color: "#9E4770",
+        },
+
+        handler: async function (paymentResponse) {
+          try {
+            const verifyResponse = await fetch(
+              `${import.meta.env.VITE_API_BASE_URL}/api/payment/verify`,
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                  razorpay_order_id: paymentResponse.razorpay_order_id,
+                  razorpay_payment_id: paymentResponse.razorpay_payment_id,
+                  razorpay_signature: paymentResponse.razorpay_signature,
+                }),
+              },
+            );
+
+            const verifyData = await verifyResponse.json();
+
+            if (verifyResponse.ok && verifyData.success) {
+              const paymentId = paymentResponse.razorpay_payment_id;
+
+              if (paymentId && !purchaseEventsSent.current.has(paymentId)) {
+                purchaseEventsSent.current.add(paymentId);
+
+                if (typeof window.fbq === "function") {
+                  window.fbq("track", "Purchase", {
+                    value: 99,
+                    currency: "INR",
+                  });
+                }
+              }
+
+              alert("Payment successful! Registration confirmed.");
+
+              window.location.href =
+                "https://chat.whatsapp.com/F7rfGHFMQc1E77dlVo9mar";
+            } else {
+              alert("Payment verification failed");
+            }
+          } catch (error) {
+            console.error("Verification error:", error);
+            alert("Unable to verify payment");
+          } finally {
+            setIsPaying(false);
+          }
+        },
+
+        modal: {
+          ondismiss: () => {
+            setIsPaying(false);
+          },
+        },
+      };
+
+      const razorpay = new window.Razorpay(options);
+
+      razorpay.on("payment.failed", (response) => {
+        console.error(response.error);
+        alert("Payment failed. Please try again.");
+        setIsPaying(false);
+      });
+      if (typeof window.fbq === "function") {
+        window.fbq("track", "InitiateCheckout", {
+          value: 99,
+          currency: "INR",
+        });
+      }
+      razorpay.open();
+    } catch (error) {
+      console.error("Payment error:", error);
+      alert(error.message || "Payment initialization failed");
       setIsPaying(false);
-    });
-if (typeof window.fbq === "function") {
-  window.fbq("track", "InitiateCheckout", {
-    value: 99,
-    currency: "INR",
-  });
-}
-    razorpay.open();
-
-  } catch (error) {
-    console.error("Payment error:", error);
-    alert(error.message || "Payment initialization failed");
-    setIsPaying(false);
-  }
-};
+    }
+  };
 
   // --- Responsive Slides Logic ---
   useEffect(() => {
@@ -473,7 +465,7 @@ if (typeof window.fbq === "function") {
             aria-hidden="true"
             className="hidden md:block absolute inset-0
       w-full h-full
-      object-contain object-right"
+      object-cover object-right"
           />
           {/* MOBILE BACKGROUND */}
           <img
@@ -544,6 +536,12 @@ if (typeof window.fbq === "function") {
                 LIVE ONLINE SESSION
                 <span className="text-white/90 font-normal"> • 3 HOURS</span>
               </span>
+            </div>
+
+            {/* EVENT DATE & TIME */}
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm font-semibold text-[#F3C973]">
+              <span>📅 Thursday, 21 January 2027</span>
+              <span>🕖 7:00 PM IST</span>
             </div>
 
             {/* MAIN HEADING */}
@@ -793,6 +791,12 @@ if (typeof window.fbq === "function") {
               Discover how emotional intelligence can help you understand
               yourself, communicate better, and build healthier relationships.
             </p>
+
+            {/* EVENT DATE & TIME */}
+            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-[#9E4770]/15 bg-[#F7EAF0] px-4 py-3 text-xs sm:text-sm font-semibold text-[#9E4770]">
+              <span>📅 Thursday, 21 January 2027</span>
+              <span>🕖 7:00 PM IST</span>
+            </div>
 
             {/* PREMIUM OFFER CARD */}
             <div
@@ -1090,7 +1094,7 @@ if (typeof window.fbq === "function") {
                     </p>
 
                     <a
-                     onClick={handlePayment}
+                      onClick={handlePayment}
                       className="inline-flex items-center justify-center px-7 py-3.5 bg-[#F3C973] hover:bg-white text-[#2A1625] font-bold rounded-full transition-all duration-300 text-sm md:text-base transform group-hover:-translate-y-1 shadow-[0_10px_20px_rgba(243,201,115,0.2)]"
                     >
                       Book for ₹99
@@ -1404,6 +1408,16 @@ if (typeof window.fbq === "function") {
                     </span>
                   </div>
 
+                  {/* EVENT DATE & TIME */}
+                  <div className="mx-auto mt-4 flex flex-col items-center gap-1 rounded-lg border border-[#F3C973]/30 bg-white/10 px-4 py-3">
+                    <span className="text-xs font-semibold text-[#F3C973]">
+                      📅 Thursday, 21 January 2027
+                    </span>
+                    <span className="text-xs font-semibold text-white">
+                      🕖 7:00 PM IST
+                    </span>
+                  </div>
+
                   {/* PRICE */}
                   <div className="mt-7 flex items-center justify-center gap-3">
                     <span className="font-serif text-6xl font-bold text-[#F3C973]">
@@ -1491,6 +1505,12 @@ if (typeof window.fbq === "function") {
                   WakeUp Solution
                 </a>
               </p>
+            </div>
+
+            {/* EVENT DATE & TIME */}
+            <div className="flex flex-col items-center gap-1 text-xs font-semibold text-[#F3C973] md:items-start">
+              <span>📅 Thursday, 21 January 2027</span>
+              <span>🕖 7:00 PM IST</span>
             </div>
 
             {/* REGISTER BUTTON */}
