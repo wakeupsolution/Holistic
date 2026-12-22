@@ -107,6 +107,7 @@ export default function App() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [customerEmail, setCustomerEmail] = useState("");
   const [whatsappConsent, setWhatsappConsent] = useState(false);
+  const [countryCode, setCountryCode] = useState("+91");
   // --- Scroll Listener for Header ---
   useEffect(() => {
     const handleScroll = () => {
@@ -148,7 +149,7 @@ export default function App() {
           },
           body: JSON.stringify({
             name: customerName.trim(),
-            phone: customerPhone,
+             phone: `${countryCode}${customerPhone}`,
             email: customerEmail,
             whatsapp_consent: whatsappConsent,
           }),
@@ -383,25 +384,42 @@ export default function App() {
                 />
               </div>
 
-              <div>
-                <label className="mb-1 block text-sm font-medium">
-                  Whatsapp Number
-                </label>
+           
+<div>
+  <label className="mb-1 block text-sm font-medium">
+    WhatsApp Number
+  </label>
 
-                <input
-                  type="tel"
-                  required
-                  maxLength={10}
-                  value={customerPhone}
-                  onChange={(e) =>
-                    setCustomerPhone(
-                      e.target.value.replace(/\D/g, "").slice(0, 10),
-                    )
-                  }
-                  placeholder="Enter 10-digit phone number"
-                  className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#9E4770]"
-                />
-              </div>
+  <div className="flex gap-2">
+    <select
+      value={countryCode}
+      onChange={(e) => setCountryCode(e.target.value)}
+      className="rounded-lg border border-gray-300 px-3 py-3 outline-none focus:border-[#9E4770]"
+    >
+      <option value="+91">🇮🇳 +91</option>
+      <option value="+1">🇺🇸 +1</option>
+      <option value="+44">🇬🇧 +44</option>
+      <option value="+971">🇦🇪 +971</option>
+      <option value="+65">🇸🇬 +65</option>
+      <option value="+61">🇦🇺 +61</option>
+      <option value="+1">🇨🇦 +1</option>
+    </select>
+
+    <input
+      type="tel"
+      required
+      value={customerPhone}
+      onChange={(e) =>
+        setCustomerPhone(
+          e.target.value.replace(/\D/g, "").slice(0, 15)
+        )
+      }
+      placeholder="Phone number"
+      className="min-w-0 flex-1 rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#9E4770]"
+    />
+  </div>
+</div>
+
 
               <div className="flex items-start gap-3 rounded-lg border border-gray-200 p-3">
                 <input
