@@ -106,7 +106,7 @@ export default function App() {
   const [customerPhone, setCustomerPhone] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [customerEmail, setCustomerEmail] = useState("");
-const [whatsappConsent, setWhatsappConsent] = useState(false);
+  const [whatsappConsent, setWhatsappConsent] = useState(false);
   // --- Scroll Listener for Header ---
   useEffect(() => {
     const handleScroll = () => {
@@ -149,6 +149,8 @@ const [whatsappConsent, setWhatsappConsent] = useState(false);
           body: JSON.stringify({
             name: customerName.trim(),
             phone: customerPhone,
+            email: customerEmail,
+            whatsapp_consent: whatsappConsent,
           }),
         },
       );
@@ -331,105 +333,103 @@ const [whatsappConsent, setWhatsappConsent] = useState(false);
     <div className="min-h-screen bg-[#FAF6F0] text-[#241E22] antialiased">
       {showRegistration && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 px-4">
-         
-<div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-  <div className="mb-5 flex items-center justify-between">
-    <h2 className="text-xl font-bold text-[#2A1625]">
-      Complete Your Registration
-    </h2>
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+            <div className="mb-5 flex items-center justify-between">
+              <h2 className="text-xl font-bold text-[#2A1625]">
+                Complete Your Registration
+              </h2>
 
-    <button
-      type="button"
-      onClick={() => setShowRegistration(false)}
-      className="text-2xl text-gray-500"
-    >
-      &times;
-    </button>
-  </div>
+              <button
+                type="button"
+                onClick={() => setShowRegistration(false)}
+                className="text-2xl text-gray-500"
+              >
+                &times;
+              </button>
+            </div>
 
-  <p className="mb-5 text-sm text-gray-600">
-    Enter your details to continue to payment.
-  </p>
+            <p className="mb-5 text-sm text-gray-600">
+              Enter your details to continue to payment.
+            </p>
 
-  <form onSubmit={submitRegistration} className="space-y-4">
-    <div>
-      <label className="mb-1 block text-sm font-medium">
-        Full Name
-      </label>
+            <form onSubmit={submitRegistration} className="space-y-4">
+              <div>
+                <label className="mb-1 block text-sm font-medium">
+                  Full Name
+                </label>
 
-      <input
-        type="text"
-        required
-        value={customerName}
-        onChange={(e) => setCustomerName(e.target.value)}
-        placeholder="Enter your name"
-        className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#9E4770]"
-      />
-    </div>
+                <input
+                  type="text"
+                  required
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder="Enter your name"
+                  className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#9E4770]"
+                />
+              </div>
 
-    <div>
-      <label className="mb-1 block text-sm font-medium">
-        Email Address
-      </label>
+              <div>
+                <label className="mb-1 block text-sm font-medium">
+                  Email Address
+                </label>
 
-      <input
-        type="email"
-        required
-        value={customerEmail}
-        onChange={(e) => setCustomerEmail(e.target.value)}
-        placeholder="Enter your email"
-        className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#9E4770]"
-      />
-    </div>
+                <input
+                  type="email"
+                  required
+                  value={customerEmail}
+                  onChange={(e) => setCustomerEmail(e.target.value)}
+                  placeholder="Enter your email"
+                  className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#9E4770]"
+                />
+              </div>
 
-    <div>
-      <label className="mb-1 block text-sm font-medium">
-        Whatsapp Number
-      </label>
+              <div>
+                <label className="mb-1 block text-sm font-medium">
+                  Whatsapp Number
+                </label>
 
-      <input
-        type="tel"
-        required
-        maxLength={10}
-        value={customerPhone}
-        onChange={(e) =>
-          setCustomerPhone(
-            e.target.value.replace(/\D/g, "").slice(0, 10),
-          )
-        }
-        placeholder="Enter 10-digit phone number"
-        className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#9E4770]"
-      />
-    </div>
+                <input
+                  type="tel"
+                  required
+                  maxLength={10}
+                  value={customerPhone}
+                  onChange={(e) =>
+                    setCustomerPhone(
+                      e.target.value.replace(/\D/g, "").slice(0, 10),
+                    )
+                  }
+                  placeholder="Enter 10-digit phone number"
+                  className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#9E4770]"
+                />
+              </div>
 
-    <div className="flex items-start gap-3 rounded-lg border border-gray-200 p-3">
-      <input
-        type="checkbox"
-        id="whatsappConsent"
-        checked={whatsappConsent}
-        onChange={(e) => setWhatsappConsent(e.target.checked)}
-        className="mt-1 h-4 w-4 accent-[#9E4770]"
-      />
+              <div className="flex items-start gap-3 rounded-lg border border-gray-200 p-3">
+                <input
+                  type="checkbox"
+                  id="whatsappConsent"
+                  checked={whatsappConsent}
+                  onChange={(e) => setWhatsappConsent(e.target.checked)}
+                  className="mt-1 h-4 w-4 accent-[#9E4770]"
+                />
 
-      <label
-        htmlFor="whatsappConsent"
-        className="text-sm text-gray-600"
-      >
-        I agree to receive  updates and relevant messages
-        from Kavitha Ganeshraja on WhatsApp.
-      </label>
-    </div>
+                <label
+                  htmlFor="whatsappConsent"
+                  className="text-sm text-gray-600"
+                >
+                  I agree to receive updates and relevant messages from Kavitha
+                  Ganeshraja on WhatsApp.
+                </label>
+              </div>
 
-    <button
-      type="submit"
-      disabled={isSubmitting || isPaying}
-      className="w-full rounded-full bg-[#9E4770] py-3 font-semibold text-white hover:bg-[#803458] disabled:opacity-60"
-    >
-      {isSubmitting ? "Submitting..." : "Continue to Pay ₹99"}
-    </button>
-  </form>
-</div>
-
+              <button
+                type="submit"
+                disabled={isSubmitting || isPaying}
+                className="w-full rounded-full bg-[#9E4770] py-3 font-semibold text-white hover:bg-[#803458] disabled:opacity-60"
+              >
+                {isSubmitting ? "Submitting..." : "Continue to Pay ₹99"}
+              </button>
+            </form>
+          </div>
         </div>
       )}
       {/* HEADER */}
