@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import WorkshopPopup from "./WorkshopPopup";
+// import WorkshopPopup from "./WorkshopPopup";
 
 const reels = [
   { id: "DdbdcfXx_mx" },
@@ -1718,7 +1718,7 @@ export default function App() {
           {isPaying ? "Processing..." : "Claim Seat ↗"}
         </a>
       </div>
-      <WorkshopPopup />
+      {/* <WorkshopPopup /> */}
     </div>
   );
 }
